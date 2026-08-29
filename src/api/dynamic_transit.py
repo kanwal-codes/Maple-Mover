@@ -50,13 +50,24 @@ class NextBusTransitService:
     
     def _load_disk_cache(self):
         """Load routes cache from disk if available"""
-        routes, stops, route_stops = load_routes_cache()
-        if routes and stops:
-            self.routes_cache = routes
-            self.stops_cache = stops
-            self.route_stops_cache = route_stops
-            age = get_cache_age()
-            logger.info(f"📋 Loaded routes from disk cache (age: {age} days)")
+        try:
+            routes, stops, route_stops = load_routes_cache()
+            if routes and stops:
+                self.routes_cache = routes
+                self.stops_cache = stops
+                self.route_stops_cache = route_stops
+                age = get_cache_age()
+                logger.info(f"📋 Loaded routes from disk cache (age: {age} days)")
+        except (BrokenPipeError, OSError) as e:
+            # Silently handle broken pipe errors during cache loading
+            # Cache will be built on first use
+            pass
+        except Exception as e:
+            # Log other errors only if logger is available
+            try:
+                logger.debug(f"Could not load cache: {e}")
+            except (BrokenPipeError, OSError):
+                pass
         
     def discover_all_routes(self) -> Dict[str, RouteInfo]:
         """Discover all TTC routes and their stops"""

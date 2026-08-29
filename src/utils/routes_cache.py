@@ -209,8 +209,17 @@ def load_routes_cache() -> Optional[Tuple]:
         
         return routes_cache, stops_cache, route_stops_cache
         
+    except FileNotFoundError:
+        # Cache file doesn't exist yet - this is normal on first run
+        logger.debug("📋 No routes cache found (will be created on first use)")
+        return None, None, None
     except Exception as e:
-        logger.error(f"❌ Failed to load routes cache: {e}")
+        # Silently handle other errors to avoid broken pipe issues
+        try:
+            logger.warning(f"⚠️ Failed to load routes cache: {e}")
+        except (BrokenPipeError, OSError):
+            # Ignore logging errors if pipe is broken
+            pass
         return None, None, None
 
 def cache_exists() -> bool:

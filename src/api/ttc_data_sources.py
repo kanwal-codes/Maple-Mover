@@ -11,7 +11,38 @@ from typing import Dict, List, Optional, Tuple, Any
 from dataclasses import dataclass
 from enum import Enum
 
-logger = structlog.get_logger("maple_mover.ttc_sources")
+# Create a logger with safe output handling for Streamlit
+_raw_logger = structlog.get_logger("maple_mover.ttc_sources")
+
+# Wrap logger methods to catch BrokenPipeError
+class SafeLogger:
+    def __init__(self, logger):
+        self._logger = logger
+    
+    def _safe_call(self, method, *args, **kwargs):
+        try:
+            return getattr(self._logger, method)(*args, **kwargs)
+        except (BrokenPipeError, OSError):
+            # Ignore broken pipe errors in Streamlit
+            return None
+    
+    def info(self, *args, **kwargs):
+        return self._safe_call("info", *args, **kwargs)
+    
+    def warning(self, *args, **kwargs):
+        return self._safe_call("warning", *args, **kwargs)
+    
+    def error(self, *args, **kwargs):
+        return self._safe_call("error", *args, **kwargs)
+    
+    def debug(self, *args, **kwargs):
+        return self._safe_call("debug", *args, **kwargs)
+    
+    def __getattr__(self, name):
+        # Fallback for any other logger methods
+        return lambda *args, **kwargs: self._safe_call(name, *args, **kwargs)
+
+logger = SafeLogger(_raw_logger)
 
 class DataSource(Enum):
     NEXTBUS = "nextbus"
