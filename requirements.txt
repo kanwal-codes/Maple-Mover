@@ -1,7 +1,0 @@
-# Maple Mover - Production Requirements
-streamlit
-requests
-pandas
-plotly
-python-dotenv
-structlog
