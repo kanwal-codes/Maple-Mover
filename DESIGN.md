@@ -646,13 +646,13 @@ Check each changed screen at about 375 by 812, with the sheet half and tall, and
 
 ## Screenshots
 
-Captured 2026-12-05 from the uncommitted working tree, in headless Chrome at 375 by 812 (the wide one at 1280 by 800). Data is live, so numbers differ each run. Headless Chrome shows no safe areas or browser bars.
+Captured 2026-12-05 from the merged `main`, in headless Chrome at 375 by 812 (the wide one at 1280 by 800). Data is live, so numbers differ each run. Headless Chrome shows no safe areas or browser bars.
 
 | | | |
 | --- | --- | --- |
 | ![Welcome](docs/design/1-welcome.png) | ![Nearby](docs/design/2-nearby.png) | ![A line](docs/design/3-line.png) |
 | ![A stop](docs/design/4-stop.png) | ![Nearby, sheet tall](docs/design/5-nearby-tall.png) | ![Nearby, end of list](docs/design/6-nearby-end.png) |
 | ![All stops](docs/design/7-stops.png) | ![Planning](docs/design/8-plan.png) | ![Trip options](docs/design/9-options.png) |
-| ![Trip steps](docs/design/10-steps.png) | ![Search](docs/design/11-search.png) | |
+| ![Trip steps](docs/design/10-steps.png) | ![Search](docs/design/11-search.png) | ![Time sheet](docs/design/13-when.png) |
 
 ![Wide screen](docs/design/12-wide.png)
