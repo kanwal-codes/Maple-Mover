@@ -1,316 +1,70 @@
-# 🍁 MapleMover
+# Maple Mover
 
-**Real-time TTC transit tracker with GPS location detection**
+Live TTC departures around you, timed to your walk to the stop. A static web app: no server, no accounts, no API keys, no build step.
 
-MapleMover is a Python/Streamlit app that locates you in Toronto and surfaces the nearest TTC stops with live arrivals. It includes robust geocoding, bounds validation, caching, and resilient fallbacks for live data.
-
-## 🚀 Quick Start
+## Run it
 
 ```bash
-# Clone
-git clone https://github.com/kanwal-codes/MapleMover.git
-cd MapleMover
-
-# Python 3.9+ recommended
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run Streamlit app
-python -m streamlit run src/app.py
-# Alternate entry points are also available:
-#   python -m streamlit run streamlit_app.py
-#   python -m streamlit run app.py
-
-# Open: http://localhost:8501
+npm start
 ```
 
-## ✨ Features
+Open http://localhost:8000. Browsers only share location on `localhost` or HTTPS, and the app has to be served: opening `index.html` as a file won't work.
 
-- **🌍 GPS detection**: Browser geolocation with graceful fallbacks
-- **📍 Address search**: Nominatim geocoding and reverse geocoding
-- **🗺️ Toronto-only guardrails**: Bounds validation to reduce bad requests
-- **🚌 Live TTC data**: Real-time fetch with fallback data when needed
-- **🧭 Nearest stops**: Distance-based sorting for relevance
-- **🗂️ Caching**: Route/stop cache to speed up lookups
-- **🐳 Docker**: Containerized run for prod
-- **🧪 Tests**: Pytest setup for critical services
-
-## 🔎 How it works (end-to-end)
-
-1) Input: You either allow browser GPS or type an address.
-2) Geocoding: We use Nominatim to translate address ↔ coordinates.
-3) Bounds check: If outside Toronto, we short-circuit with a friendly message instead of calling TTC APIs.
-4) Data fetch: We query TTC data (with timeouts and rate limits). If unavailable, we fall back to cached/static data.
-5) Processing: We compute distances, sort by nearest, and limit results for clarity.
-6) Display: Results and arrival times render in Streamlit with clean, mobile-friendly UI.
-
-## 🧱 Architecture (high-level)
-
-```
-Browser (GPS/Address)
-    ↓
-Streamlit UI (src/ui/*)
-    ↓            ↑
-Services (geocoding/location) ──→ Styles (src/styles/*)
-    ↓
-API layer (src/api/*: ttc_client, dynamic_transit)
-    ↓
-Cache/Utils (src/utils/*: routes_cache, geo_utils)
-    ↓
-Data shown (nearest stops, arrivals)
-```
-
-## 🏗️ Project Structure
-
-```
-MapleMover/
-├── app.py                      # Alt entry (Streamlit)
-├── streamlit_app.py            # Alt entry (Streamlit)
-├── src/
-│   ├── app.py                  # Primary Streamlit app (recommended)
-│   ├── api/
-│   │   ├── dynamic_transit.py  # Dynamic data orchestration
-│   │   ├── ttc_client.py       # TTC API client and fallbacks
-│   │   └── ttc_data_sources.py # Data source utilities
-│   ├── config/
-│   │   └── settings.py         # App settings and constants
-│   ├── geocoding/
-│   │   └── service.py          # Geocoding and reverse geocoding
-│   ├── services/
-│   │   └── location.py         # Location helpers
-│   ├── styles/                 # CSS for Streamlit UI
-│   ├── ui/
-│   │   ├── components.py       # UI sections and render helpers
-│   │   ├── forms.py            # Search + GPS controls
-│   │   ├── layouts.py          # Layout helpers
-│   │   └── transit.py          # Transit results and cards
-│   ├── utils/
-│   │   ├── cache.py            # Cache helpers
-│   │   ├── geo_utils.py        # Geo math and helpers
-│   │   └── routes_cache.py     # Route cache access
-│   └── tests/
-│       └── test_api_client.py  # Sample tests
-├── cache/
-│   ├── routes_cache.json       # Generated cache (optional)
-│   └── routes_cache.pkl        # Generated cache (optional)
-├── create_routes_cache.py      # Build route cache locally
-├── requirements.txt
-├── requirements_production.txt
-├── run_app.sh                  # Prod launcher
-├── dev.sh                      # Dev convenience script
-├── Dockerfile
-├── maple_mover.env             # Optional env file
-└── README.md
-```
-
-## 🔧 Configuration
-
-- **Environment file**: `maple_mover.env` (optional) – export or load with your preferred method.
-
-Example variables:
-```bash
-# API behavior
-REQUEST_TIMEOUT=30
-API_RATE_LIMIT=0.2
-
-# Results tuning
-MAX_STATIONS=10
-MAX_ARRIVALS=3
-
-# Debugging
-DEBUG=true
-```
-
-Note: Core app does not require Google Maps; a key can optionally be set for geocoding.
-
-## 📦 Modules overview
-
-- `src/app.py`: Main Streamlit app entry; orchestrates UI, location, geocoding, TTC data.
-- `src/api/ttc_client.py`: Unified TTC client, rate limiting, caching, legacy-compat extraction.
-- `src/api/dynamic_transit.py`: NextBus discovery service, vehicle locations, nearest stops.
-- `src/api/ttc_data_sources.py`: UnifiedTTCService types and data-source wiring.
-- `src/geocoding/service.py`: Address↔coords via Nominatim, optional Google fallback, Toronto bounds.
-- `src/services/location.py`: Browser geolocation handling and session state plumbing.
-- `src/ui/*`: Components, forms, layout, transit cards, maps, footer.
-- `src/styles/*`: Streamlit-scoped CSS for consistent theming.
-- `src/utils/cache.py`: Simple in-memory cache with TTL.
-- `src/utils/geo_utils.py`: Distance math and helpers.
-- `src/utils/routes_cache.py`: Disk cache for discovered routes/stops.
-- `src/tests/test_api_client.py`: Example test for API client behavior.
-
-## 📄 Entry Points & Homepage Files
-
-The app has multiple entry points depending on deployment:
-
-- **`src/app.py`** (Primary, recommended)
-  - Main Streamlit app with full functionality
-  - Single-page design: search → results
-  - Uses modular UI components from `src/ui/`
-
-- **`streamlit_app.py`** (Streamlit Cloud entry)
-  - Required by Streamlit Cloud deployment
-  - Imports and runs `src/app.py` as the main app
-  - Handles environment setup and path configuration
-
-- **`app.py`** (Root-level redirect)
-  - Simple redirect to `pages/1_Homepage.py`
-  - Legacy multi-page navigation entry point
-
-- **`pages/1_Homepage.py`** (Multi-page mode)
-  - Homepage for Streamlit's multi-page app structure
-  - Loads `HOMEPAGE_REFERENCE_HTML.html` (if exists) via `components.html`
-  - Adds JavaScript for auto location detection and navigation to Transit page
-  - Routes to `pages/2_Transit.py` on search/interaction
-
-- **`homepage_streamlit.py`** (Standalone reference)
-  - Legacy standalone demo/reference file
-  - Similar to `pages/1_Homepage.py` but not part of multi-page structure
-  - May reference deleted `HOMEPAGE_REFERENCE_HTML.html`
-
-**Recommendation:** Use `src/app.py` directly (or via `streamlit_app.py` for Cloud). The `pages/` structure and `homepage_streamlit.py` appear to be legacy/reference implementations.
-
-## 📁 File-by-file (what each does, how it works)
-
-- Root
-  - `app.py`, `streamlit_app.py`: Alternative Streamlit entry points; prefer `src/app.py`.
-  - `create_routes_cache.py`: Runs route/stop discovery and writes `cache/routes_cache.*` for faster startups.
-  - `Dockerfile`: Container build for Streamlit app.
-  - `requirements.txt`, `requirements_production.txt`: Dependencies (dev/prod).
-  - `run_app.sh`, `dev.sh`: Convenience scripts to launch locally/prod.
-  - `maple_mover.env`: Example env vars (timeouts, rate limits, etc.).
-  - `cache/`: Generated cache files used by `src/utils/routes_cache.py`.
-
-- `src/config/settings.py`
-  - Central config: API rate limiting, request timeouts, result limits, page config, and optional Google Maps key.
-  - Loaded via `dotenv`; safe defaults provided.
-
-- `src/api/ttc_client.py`
-  - High-level TTC client composing multiple data sources through `UnifiedTTCService`.
-  - Adds simple caching (seconds), rate limiting, and converts data to a UI-friendly legacy structure.
-
-- `src/api/dynamic_transit.py`
-  - NextBus-powered discovery of routes and stops, plus fetching predictions and vehicle locations.
-  - Finds nearest stops by distance, limits to closest N, and enriches with vehicle info.
-
-- `src/api/ttc_data_sources.py`
-  - Types and the unified service used by `ttc_client.py` to abstract over sources.
-
-- `src/geocoding/service.py`
-  - Address→coords (tries Google if key present, else Nominatim) and coords→address with caching.
-  - Toronto-bounds check short-circuits calls and informs the UI.
-
-- `src/services/location.py`
-  - Reads browser-provided coordinates from Streamlit query params and session state.
-
-- `src/ui/layouts.py`
-  - Sets page config, loads CSS, renders sticky header and layout tweaks.
-
-- `src/ui/forms.py`
-  - Renders the search bar, handles Enter-to-search, and Detect Location button wiring.
-
-- `src/ui/transit.py`
-  - Renders transit results list/cards and the map; landing page featured routes; small utilities.
-
-- `src/ui/components.py`
-  - Orchestrates UI sections, shared message helpers, and performance panel (cache info, data sources).
-
-- `src/styles/*.css`
-  - App-wide styles loaded early for consistent theming and spacing.
-
-- `src/utils/cache.py`
-  - Simple in-memory TTL cache with helpers (get/set/clear/cleanup), used across services.
-
-- `src/utils/geo_utils.py`
-  - Distance calculations and geo helpers used for sorting nearest stops.
-
-- `src/utils/routes_cache.py`
-  - Persistent routes/stops cache; prefers Redis if available, falls back to disk JSON/Pickle.
-
-- `src/tests/test_api_client.py`
-  - Sample unit tests for API layer behavior.
-
-## ▶️ Running
+## Test it
 
 ```bash
-# Dev script (auto reload, where supported)
-./dev.sh
-
-# Manual
-source venv/bin/activate
-python -m streamlit run src/app.py
+npm test
 ```
 
-### Docker
-```bash
-docker build -t maple-mover .
-docker run --rm -p 8501:8501 \
-  --env-file maple_mover.env \
-  maple-mover
+## Update the stop list
 
-# Open: http://localhost:8501
-```
-
-## 🗂️ Caching (optional but recommended)
-
-Generate local TTC route cache to speed up lookups:
-```bash
-source venv/bin/activate
-python create_routes_cache.py
-```
-The cache files will appear in `cache/` and are read via `src/utils/routes_cache.py`.
-
-## 🧪 Testing
+Rebuilds `data/stops.json` from the City of Toronto's TTC schedule download.
 
 ```bash
-source venv/bin/activate
-python -m pytest src/tests -v
-
-# Run a specific test file
-python -m pytest src/tests/test_api_client.py -v
+npm run data
 ```
 
-## 🧰 Troubleshooting
+## What it does
 
-- No location prompt appears
-  - Ensure your browser allows location for `http://localhost:8501`.
-- “Outside Toronto” message but I’m in Toronto
-  - Check precise browser location. Try address search to compare.
-- API feels slow
-  - Increase `REQUEST_TIMEOUT`, or run with a stable network. Fallbacks will keep the UI responsive.
-- No results
-  - Try a different address or widen search radius in settings if you’ve customized code.
+- Departures for every line predicted at a stop within 700 m (vehicles ending their trip at that station are left out), one row per route, direction and destination, with when to leave on foot. The one to catch first stands alone and the rest are grouped under their stops. A long list starts with 12 and a "Show all" button
+- One stop, or one line: when to leave, drawn as the minutes between now and the vehicle, up to six coming times in a swipeable row, the vehicle you're waiting for on the map, and when it reaches each stop after yours
+- Says when a time is less certain: a vehicle with a terminal break still ahead of it is marked "may slip", and a vehicle that hasn't reported for over 90 seconds is greyed, with its age
+- Search by intersection or address, with suggestions as you type, and one-tap Home and Work
+- Every stop nearby on request, and the stops beside the one you're looking at, with the lines the schedule has calling there
+- Trip planning, with each option drawn as a timeline with where and when the first ride leaves, and step-by-step directions with the time at every stop you ride through
 
-## ❓ FAQ
+Arrivals cover Toronto's TTC only. The subway has no live arrival feed, so stations are listed without times. A planned trip can also use other operators the planner knows, such as GO trains, which are labelled.
 
-- Which TTC API do you use?
-  - We integrate with MyTTC-style endpoints via `src/api/ttc_client.py`, with timeouts and fallback paths.
-- Does it store my location?
-  - No. Location is used transiently in your browser session to compute nearby stops.
-- Can I deploy this?
-  - Yes, use Docker instructions above or deploy Streamlit to your infra.
+It doesn't know about closures or detours. The TTC publishes alerts in a form a web page isn't allowed to read, so the app links to [TTC service advisories](https://www.ttc.ca/service-advisories) instead, and planned trips can run through a closed stretch.
 
-## 🔍 Technical Highlights
+## Files
 
-- Robust geo utilities and Toronto-bounds validation
-- Dynamic vs. cached data access paths for resilience
-- Clear UI composition in `src/ui/` with styles in `src/styles/`
-- Production-friendly with Docker and pinned requirements
+| File | What's in it |
+| --- | --- |
+| `index.html`, `style.css` | The single page and its styles |
+| `app.js` | Screens, data fetching, navigation |
+| `map.js` | The map and what's drawn on it |
+| `motion.js` | How screens, rows and the sheet move. Turned off or reduced to fades when the device asks for reduced motion |
+| `lib.js` | Logic with no browser dependency, tested in `lib.test.js` |
+| `scripts/build_data.py` | Builds `data/stops.json` |
 
-## 🤝 Contributing
+## Data sources
 
-1. Fork the repo
-2. Create a feature branch (`git checkout -b feature/awesome`)
-3. Commit (`git commit -m "feat: add awesome"`)
-4. Push (`git push origin feature/awesome`)
-5. Open a PR
+| What | From |
+| --- | --- |
+| Stops and routes | City of Toronto Open Data, under the [Open Government Licence – Toronto](https://open.toronto.ca/open-data-license/) |
+| Live arrivals and vehicles | The TTC's public Umo feed |
+| Map | [OpenFreeMap](https://openfreemap.org) © OpenMapTiles, data © OpenStreetMap |
+| Address search and suggestions | [Photon](https://photon.komoot.io) (OpenStreetMap data), after a short pause while you type three or more characters |
+| Walking times | [Transitous](https://transitous.org), along real streets, asked once per place |
+| Trip planning | [Transitous](https://transitous.org) ([sources](https://transitous.org/sources/)), best effort, scheduled or live |
 
-## 📄 License
+Not affiliated with the TTC.
 
-This project is open source. See the `LICENSE` file for details.
+## Privacy
 
----
+Nearby stops are worked out in the browser. The place you're viewing, including your position when you use it, is sent to Transitous to time the walks to those stops. Whatever you type into a search box is sent to Photon to suggest addresses. Your last place, recent destinations, Home and Work are kept in the browser's local storage. The start and end of a trip you plan are sent to Transitous, including your position or a saved place when you use it, and the map and arrival requests show those services which area you're looking at.
 
-Made with ❤️ for Toronto commuters. 🍁🚌
+## Before publishing
+
+Transitous is meant for free, open-source, non-commercial apps with light use. Before this goes on a public site, the repository needs an open-source licence and the site needs a way to contact you. It has neither yet.
