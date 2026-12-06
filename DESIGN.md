@@ -23,8 +23,8 @@ colors:
   route-green: "#00753b"
   route-yellow: "#d5c82b"
   route-purple: "#a300a3"
-  logo-ink: "#111318"
-  logo-dot: "#e0242e"
+  logo-tile: "#fff7f4"
+  logo-leaf: "#ff2331"
   map-land: "#f1f1ed"
   map-water: "#a6d1f4"
   map-park: "#c6e8c0"
@@ -410,7 +410,7 @@ Insets stand in for borders: a 1px hairline inset on a search field, a 2px ink i
 
 ### Icons
 
-Drawn inline on a 24 unit grid: outline strokes (2 by default, up to 2.6 at small sizes), round caps and joins, current text colour, 11 to 24px. The app mark ([`icon.svg`](icon.svg)) is a `#111318` rounded square with a white route-like stroke and a `#e0242e` dot.
+Drawn inline on a 24 unit grid: outline strokes (2 by default, up to 2.6 at small sizes), round caps and joins, current text colour, 11 to 24px. The app mark ([`icon.svg`](icon.svg)) is a maple leaf in a red gradient (`#ff2331` to `#a1001a`) on a warm white rounded square. Inside the leaf a white route line runs from a start ring to a location pin, over a white tram: Canada and transit in one shape. It is one flat vector with no shadow, so it stays readable from 16 to 72px.
 
 ### Signature Component: the departure to catch
 
